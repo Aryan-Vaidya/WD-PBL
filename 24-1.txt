@@ -1,0 +1,394 @@
+git config --global user.name "Aryan Vaidya"
+git config --global user.email "aryanvaidya2024.it@mmcoe.edu.in"
+git config --global init.defaultBranch main
+
+Practical 1 – Git Basics, Versioning, Commit & History
+mkdir Practical1
+cd Practical1
+
+git init
+
+echo "Version 1" > file.txt
+git add file.txt
+git commit -m "First commit"
+
+echo "Version 2" > file.txt
+git add file.txt
+git commit -m "Second commit"
+
+echo "Version 3" > file.txt
+git add file.txt
+git commit -m "Third commit"
+
+git log
+git log --oneline
+git status
+git diff
+
+Practical 2 – Local & Remote Repository (Clone, Push, Pull)
+On GitHub:
+1. Click New repository.
+2. Repository name: Practical2
+3. Click Create repository.
+4. Do not initialize with README.
+5. Keep the page open.
+
+mkdir Practical2
+cd Practical2
+
+git init
+
+echo "Hello DevOps" > index.txt
+
+git add index.txt
+git commit -m "Initial commit"
+
+git remote add origin https://github.com/shivtej488/Practical2.git
+
+git branch -M main
+
+git push -u origin main
+
+echo "Updated content" >> index.txt
+
+git add index.txt
+git commit -m "Updated file"
+
+git push
+
+git pull origin main
+
+cd ~
+
+git clone https://github.com/shivtej488/Practical2.git
+
+cd Practical2
+
+
+Practical 3 – Branching, Merging & Conflict Resolution
+mkdir Practical3
+cd Practical3
+
+git init
+
+echo "Original content" > file.txt
+
+git add file.txt
+git commit -m "Initial commit"
+
+git checkout -b feature
+
+echo "Feature branch content" > file.txt
+
+git add file.txt
+git commit -m "Added feature"
+
+git checkout main
+
+echo "Main branch content" > file.txt
+
+git add file.txt
+git commit -m "Updated main branch"
+
+git merge feature
+
+printf "Main branch content\nFeature branch content\n" > file.txt
+
+git add file.txt
+
+git commit -m "Resolved merge conflict"
+
+git log --oneline
+
+
+Practical 4 – GitHub Collaboration (Issue, Fork, Pull Request & Review)
+Step 1 – Create a repository
+1. Open GitHub.
+2. Click New repository.
+3. Repository name: Practical4
+4. Click Create repository.
+Step 2 – Create an Issue
+1. Open your repository.
+2. Click Issues.
+3. Click New issue.
+4. Title: Add a new feature
+5. Description: Improve the project functionality
+6. Click Submit new issue.
+Step 3 – Fork a repository
+1. Open any public GitHub repository.
+2. Click Fork.
+3. Select your GitHub account.
+4. Click Create fork.
+
+git clone https://github.com/shivtej488/FORKED-REPO.git
+
+cd FORKED-REPO
+
+echo "My contribution" >> contribution.txt
+
+git add contribution.txt
+
+git commit -m "Added contribution"
+
+git push
+
+Step 6 – Create Pull Request
+1. Open your fork on GitHub.
+2. Click Contribute.
+3. Click Open pull request.
+4. Select original repository as base.
+5. Select your fork as head.
+6. Enter title and description.
+7. Click Create pull request.
+Step 7 – Review Pull Request
+1. Open the Pull Request.
+2. Click Files changed.
+3. Review the changes.
+4. Click Review changes.
+5. Select Approve or Comment.
+
+
+Practical 5 – CI Workflow using GitHub Actions
+mkdir Practical5
+cd Practical5
+
+git init
+
+mkdir -p .github/workflows
+
+cat > app.py <<'EOF'
+def add(a, b):
+    return a + b
+
+print(add(10, 20))
+EOF
+
+cat > test_app.py <<'EOF'
+from app import add
+
+def test_add():
+    assert add(10, 20) == 30
+EOF
+
+cat > .github/workflows/ci.yml <<'EOF'
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run tests
+        run: pytest
+EOF
+
+git add .
+
+git commit -m "Added CI workflow"
+
+git branch -M main
+
+git remote add origin https://github.com/shivtej488/Practical5.git
+
+git push -u origin main
+
+
+
+Practical 6 – Jenkins Automated Build Job
+sudo apt update
+
+sudo apt install fontconfig openjdk-17-jre -y
+
+java -version
+
+
+sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+
+
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+
+
+sudo apt update
+
+sudo apt install jenkins -y
+
+
+
+sudo systemctl enable jenkins
+
+sudo systemctl start jenkins
+
+sudo systemctl status Jenkins
+
+
+
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
+
+Step 6 – Create a build job
+1. Click New Item.
+2. Enter DevOpsBuild.
+3. Select Freestyle project.
+4. Click OK.
+5. Scroll to Build Steps.
+6. Click Add build step.
+7. Select Execute shell.
+Paste this shell code
+echo "Build Started"
+
+echo "Checking project"
+
+echo "Build Successful"
+
+
+8. Click Save.
+9. Click Build Now.
+10. Open build number.
+11. Click Console Output.
+
+
+
+
+Practical 7 – Docker Containerization
+sudo apt update
+
+sudo apt install docker.io -y
+
+sudo systemctl start docker
+
+sudo systemctl enable docker
+
+
+sudo docker --version
+
+sudo docker run hello-world
+
+
+mkdir Practical7
+cd Practical7
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Docker Practical</title>
+</head>
+<body>
+    <h1>Hello from Docker Container!</h1>
+</body>
+</html>
+EOF
+
+
+
+
+
+cat > Dockerfile <<'EOF'
+FROM nginx:latest
+
+COPY index.html /usr/share/nginx/html/index.html
+
+EXPOSE 80
+EOF
+
+
+sudo docker build -t myweb .
+
+sudo docker run -d -p 8080:80 --name mycontainer myweb
+
+sudo docker images
+
+sudo docker ps
+
+sudo docker ps -a
+
+sudo docker stop mycontainer
+
+sudo docker start mycontainer
+
+sudo docker rm mycontainer
+
+sudo docker rmi myweb
+
+
+
+
+
+Practical 8 – Ansible Configuration ManagementPractical 8 – Ansible Configuration Management
+sudo apt update
+
+sudo apt install ansible -y
+
+ansible --version
+
+
+mkdir Practical8
+cd Practical8
+
+cat > inventory.ini <<'EOF'
+[servers]
+localhost ansible_connection=local
+EOF
+
+
+cat > playbook.yml <<'EOF'
+- name: Configure local system
+  hosts: servers
+  become: yes
+
+  tasks:
+    - name: Update package cache
+      apt:
+        update_cache: yes
+
+    - name: Install Git
+      apt:
+        name: git
+        state: present
+
+    - name: Install Curl
+      apt:
+        name: curl
+        state: present
+
+    - name: Display message
+      debug:
+        msg: "Configuration completed successfully"
+EOF
+
+
+
+ansible-playbook -i inventory.ini playbook.yml
+
+git --version
+
+curl --version
+
+ansible --version
+
+ansible all -i inventory.ini -m ping
+
+ansible-inventory -i inventory.ini --list
+
+ansible-playbook -i inventory.ini playbook.yml
+
+ansible-playbook --check -i inventory.ini playbook.yml
