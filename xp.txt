@@ -1,0 +1,330 @@
+############################################################
+# UBUNTU PREREQUISITES (run once)
+############################################################
+
+sudo apt update
+sudo apt install git curl wget -y
+
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+# GitHub no longer accepts account passwords over HTTPS.
+# When git push asks for a password, use a Personal Access Token.
+
+
+############################################################
+# PRACTICAL 1: GIT REPOSITORY, THREE COMMITS, HISTORY
+############################################################
+
+mkdir GitProject
+cd GitProject
+git init
+
+echo "Hello Git" > file1.txt
+git add file1.txt
+git commit -m "First commit"
+
+echo "Learning DevOps" >> file1.txt
+git add file1.txt
+git commit -m "Second commit"
+
+echo "Git Practical" > file2.txt
+git add file2.txt
+git commit -m "Third commit"
+
+git log --oneline
+
+
+############################################################
+# PRACTICAL 2: GITHUB REPO, PUSH, CLONE, PULL
+# (replace USERNAME with your GitHub username)
+############################################################
+
+mkdir MyProject
+cd MyProject
+git init
+
+echo "Hello GitHub" > index.txt
+git add index.txt
+git commit -m "Initial commit"
+
+git remote add origin https://github.com/USERNAME/MyProject.git
+git branch -M main
+git push -u origin main
+
+cd ..
+git clone https://github.com/USERNAME/MyProject.git
+cd MyProject
+git pull origin main
+git remote -v
+
+
+############################################################
+# PRACTICAL 3: BRANCHES, MERGE, MERGE CONFLICT
+############################################################
+
+mkdir BranchProject
+cd BranchProject
+git init
+
+echo "Original Content" > file.txt
+git add file.txt
+git commit -m "Initial commit"
+git branch -M main
+
+git branch branch1
+git switch branch1
+echo "Changes from Branch 1" > file.txt
+git add file.txt
+git commit -m "Changes in branch1"
+
+git switch main
+git branch branch2
+git switch branch2
+echo "Changes from Branch 2" > file.txt
+git add file.txt
+git commit -m "Changes in branch2"
+
+git switch main
+git merge branch1
+git merge branch2
+
+# Conflict appears in file.txt:
+# <<<<<<< HEAD
+# Changes from Branch 1
+# =======
+# Changes from Branch 2
+# >>>>>>> branch2
+#
+# Edit file.txt, remove the markers, keep:
+# Changes from Branch 1
+# Changes from Branch 2
+
+git add file.txt
+git commit -m "Merge conflict resolved"
+
+git branch
+git log --oneline --graph --all
+
+
+############################################################
+# PRACTICAL 4: GITHUB ACTIONS (RUN TESTS ON PUSH TO MAIN)
+############################################################
+
+# ---- Folder structure ----
+# GitHubActions/
+#     app.py
+#     test_app.py
+#     .github/workflows/python.yml
+
+# ---- app.py ----
+def add(a, b):
+    return a + b
+
+print(add(10, 20))
+
+# ---- test_app.py ----
+from app import add
+
+def test_add():
+    assert add(10, 20) == 30
+
+# ---- .github/workflows/python.yml ----
+name: Python Application Test
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run Tests
+        run: pytest
+
+# ---- Push to GitHub ----
+git init
+git add .
+git commit -m "Add Python test and GitHub Actions workflow"
+git branch -M main
+git remote add origin https://github.com/USERNAME/GitHubActions.git
+git push -u origin main
+
+
+############################################################
+# PRACTICAL 5: JENKINS + GITHUB
+############################################################
+
+# ---- Install Jenkins on Ubuntu ----
+sudo apt update
+sudo apt install fontconfig openjdk-17-jre -y
+sudo wget -O /usr/share/keyrings/jenkins-keyring.asc https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install jenkins -y
+sudo systemctl enable --now jenkins
+sudo systemctl status jenkins
+
+# Initial admin password:
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+# Jenkins URL:
+http://localhost:8080
+
+# Execute Shell build step:
+echo "Starting Build"
+echo "Building Application"
+echo "Running Tests"
+echo "Build Successful"
+
+# Source Code Management (Git) repository URL:
+https://github.com/USERNAME/MyProject.git
+
+# Build Trigger:
+# GitHub hook trigger for GITScm polling
+
+# GitHub webhook payload URL (content type: application/json, Push events):
+http://YOUR_PUBLIC_JENKINS_HOST:8080/github-webhook/
+
+
+############################################################
+# PRACTICAL 6: DOCKER
+############################################################
+
+# ---- Install Docker on Ubuntu ----
+sudo apt update
+sudo apt install docker.io -y
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+docker --version
+
+mkdir DockerProject
+cd DockerProject
+
+# ---- app.py ----
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Hello from Docker!"
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+# ---- requirements.txt ----
+flask
+
+# ---- Dockerfile ----
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app.py .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+
+# ---- Commands ----
+docker build -t myapp .
+docker images
+docker run -d -p 5000:5000 --name mycontainer myapp
+docker ps
+curl http://localhost:5000
+
+# ---- Cleanup ----
+docker stop mycontainer
+docker start mycontainer
+docker rm -f mycontainer
+docker rmi myapp
+
+
+############################################################
+# PRACTICAL 7: ANSIBLE
+############################################################
+
+sudo apt update
+sudo apt install ansible -y
+
+# ---- inventory.ini ----
+[webservers]
+192.168.1.101
+192.168.1.102
+
+[webservers:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/id_rsa
+
+# ---- OPTIONAL: test on your own Ubuntu machine (no SSH needed) ----
+# inventory_local.ini
+[webservers]
+127.0.0.1 ansible_connection=local
+
+# Run with:
+# ansible -i inventory_local.ini webservers -m ping
+# ansible-playbook -i inventory_local.ini playbook.yml --ask-become-pass
+
+# ---- Set up SSH key for remote managed nodes ----
+ssh-keygen -t rsa -b 4096
+ssh-copy-id ubuntu@192.168.1.101
+ssh-copy-id ubuntu@192.168.1.102
+
+# ---- Test connection ----
+ansible -i inventory.ini webservers -m ping
+
+# ---- playbook.yml ----
+---
+- name: Install and Configure Apache
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Update package list
+      apt:
+        update_cache: yes
+
+    - name: Install Apache
+      apt:
+        name: apache2
+        state: present
+
+    - name: Start Apache service
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+
+    - name: Create index file
+      copy:
+        content: "Hello from Ansible!"
+        dest: /var/www/html/index.html
+
+# ---- Run playbook ----
+ansible-playbook -i inventory.ini playbook.yml
+
+# If sudo password is required:
+ansible-playbook -i inventory.ini playbook.yml --ask-become-pass
+
+# ---- Verify ----
+ansible -i inventory.ini webservers -m shell -a "systemctl status apache2"
